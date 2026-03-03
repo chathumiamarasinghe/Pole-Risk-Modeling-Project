@@ -13,7 +13,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
-export default function MapComponent({ riskThreshold }) {
+export default function MapComponent({ riskThreshold, onSummaryChange }) {
   const [poles, setPoles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -39,7 +39,25 @@ export default function MapComponent({ riskThreshold }) {
         }
 
         const data = await response.json();
-        setPoles(data || []);
+        const polesData = data || [];
+        setPoles(polesData);
+
+        if (onSummaryChange) {
+          const total = polesData.length;
+          const countsByLevel = polesData.reduce(
+            (acc, pole) => {
+              const level = pole.risk_level || "Unknown";
+              acc[level] = (acc[level] || 0) + 1;
+              return acc;
+            },
+            {}
+          );
+
+          onSummaryChange({
+            total,
+            countsByLevel,
+          });
+        }
       } catch (err) {
         if (err.name !== "AbortError") {
           setError("Unable to load poles. Please try again.");
