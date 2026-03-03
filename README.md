@@ -8,6 +8,13 @@
 
 ---
 
+<p align="center">
+  <img width="602" height="785" alt="image" src="https://github.com/user-attachments/assets/f572ea0d-9fef-43d6-bab3-0c3bfd0c6621" />
+  <img width="890" height="905" alt="image" src="https://github.com/user-attachments/assets/1b01eb87-ff19-47d5-bbe0-1c8a9065b177" />
+</p>
+
+---
+
 # 1. Executive Summary
 
 This report documents the integration of outage data, meteorological data, and pole infrastructure records into a unified analytical dataset intended to support infrastructure risk modeling and storm impact analysis.
