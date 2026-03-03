@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import MapComponent from "../components/MapComponent";
+import PredictionForm from "../components/PredictionForm";
 import "../styles/Dashboard.css";
 
 export default function Dashboard() {
   const [riskThreshold, setRiskThreshold] = useState(0.0);
+  const [summary, setSummary] = useState({ total: 0, countsByLevel: {} });
 
   const handleThresholdChange = (e) => {
     setRiskThreshold(parseFloat(e.target.value));
@@ -19,7 +21,7 @@ export default function Dashboard() {
             clean, geospatial view.
           </p>
         </div>
-        <div className="dashboard-badge">Live · Operational</div>
+        <div className="dashboard-badge">· Operational</div>
       </header>
 
       <section className="dashboard-controls">
@@ -73,7 +75,10 @@ export default function Dashboard() {
               Zoom and click markers to inspect individual poles.
             </span>
           </div>
-          <MapComponent riskThreshold={riskThreshold} />
+          <MapComponent
+            riskThreshold={riskThreshold}
+            onSummaryChange={setSummary}
+          />
         </div>
         <aside className="panel panel-legend">
           <div className="panel-header">
@@ -112,6 +117,46 @@ export default function Dashboard() {
             Data and thresholds can be tuned as your risk models evolve.
           </div>
         </aside>
+      </section>
+
+      <section className="dashboard-main">
+        <div className="panel panel-chart">
+          <div className="panel-header">
+            <h2>Risk level distribution</h2>
+            <span className="panel-meta">
+              Simple bar chart of poles by risk level for the current filter.
+            </span>
+          </div>
+          <div className="chart-wrapper">
+            {summary.total === 0 ? (
+              <div className="chart-empty">
+                No poles in the current view. Adjust the threshold above.
+              </div>
+            ) : (
+              <div className="chart-bars">
+                {Object.entries(summary.countsByLevel).map(
+                  ([level, count]) => {
+                    const widthPercent = (count / summary.total) * 100;
+                    return (
+                      <div key={level} className="chart-bar-row">
+                        <span className="chart-bar-label">{level}</span>
+                        <div className="chart-bar-track">
+                          <div
+                            className="chart-bar-fill"
+                            style={{ width: `${widthPercent}%` }}
+                          />
+                        </div>
+                        <span className="chart-bar-value">{count}</span>
+                      </div>
+                    );
+                  }
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <PredictionForm />
       </section>
     </div>
   );
